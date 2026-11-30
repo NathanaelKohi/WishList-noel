@@ -1,0 +1,17 @@
+# Réglages locaux de l'éditeur et de Claude Code
+.claude/
+.vscode/
+.idea/
+
+# Dépendances et journaux
+node_modules/
+*.log
+
+# Systèmes
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Fichiers d'environnement éventuels (ne jamais publier de secrets)
+.env
+.env.*

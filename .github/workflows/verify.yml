@@ -1,0 +1,54 @@
+name: Vérification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Site (syntaxe, clés, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntaxe et absence de clé secrète
+        run: npm run check
+      - name: Tests des utilitaires
+        run: npm test
+
+  database:
+    name: Base de données (schéma et confidentialité)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Imitation de l'environnement Supabase
+        run: psql -v ON_ERROR_STOP=1 -f supabase/ci/stubs.sql
+      - name: Installation du schéma
+        run: psql -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Le schéma peut être relancé sans erreur
+        run: psql -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Tests de confidentialité (qui voit quoi)
+        run: psql -v ON_ERROR_STOP=1 -f supabase/ci/rls_test.sql

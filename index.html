@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8e1b1f">
+  <title>Wishlist de Noël</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Ajout / modification d'un souhait -->
+  <dialog id="wish-dialog">
+    <form method="dialog" id="wish-form">
+      <h2 id="wish-dialog-title">Nouveau souhait</h2>
+      <label>Quoi ?<input name="title" required maxlength="120" placeholder="Un pull en laine, un livre…"></label>
+      <div class="row">
+        <label>À quel point ?
+          <select name="priority">
+            <option value="3">❤️ J'en rêve</option>
+            <option value="2" selected>👍 Ça me ferait plaisir</option>
+            <option value="1">💡 Petite idée</option>
+          </select>
+        </label>
+        <label><span>Prix indicatif (€) <span class="opt">facultatif</span></span><input name="price" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      </div>
+      <label><span>Lien vers l'article <span class="opt">facultatif</span></span><input name="url" type="url" placeholder="https://"></label>
+      <div class="photo-field">
+        <span class="field-label">Photo <span class="opt">facultatif</span></span>
+        <div class="photo-row">
+          <img id="photo-preview" class="photo-preview" alt="" hidden>
+          <div class="photo-actions">
+            <label class="btn small file-btn">Téléverser une photo<input type="file" id="photo-file" accept="image/*" hidden></label>
+            <input name="image" type="url" placeholder="ou coller le lien d'une image" aria-label="Lien d'une image">
+            <button type="button" class="link small" id="photo-remove" hidden>Retirer la photo</button>
+          </div>
+        </div>
+        <p class="error small" id="photo-error" hidden></p>
+      </div>
+      <label><span>Précisions <span class="opt">facultatif</span></span><textarea name="note" rows="2" maxlength="500" placeholder="Taille, couleur, édition…"></textarea></label>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" data-close>Annuler</button>
+        <button type="submit" class="btn primary">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Participation à un cadeau commun -->
+  <dialog id="pledge-dialog">
+    <form method="dialog" id="pledge-form">
+      <h2>Participer à ce cadeau</h2>
+      <p class="muted" id="pledge-info"></p>
+      <label>Ma participation (€)<input name="amount" type="number" min="1" step="1" inputmode="numeric" required></label>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" data-close>Annuler</button>
+        <button type="submit" class="btn primary">Valider</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Mon compte (contenu généré) -->
+  <dialog id="account-dialog"><div id="account-body"></div></dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
