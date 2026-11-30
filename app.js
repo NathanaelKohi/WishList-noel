@@ -328,7 +328,7 @@ function renderLogin() {
     <div class="divider"><span>Première visite ?</span></div>
     <button class="btn wide" data-action="auth-mode" data-mode="key">${icon('key')} J'ai reçu une clé d'invitation</button>
     ${store.online
-      ? '<button class="btn ghost wide" data-action="auth-mode" data-mode="create">Créer une wishlist pour ma famille</button>'
+      ? '<button class="btn ghost wide" data-action="auth-mode" data-mode="create">Créer une nouvelle wishlist pour ma famille</button>'
       : admin ? `<p class="hint center">Mot de passe oublié ? Demande une nouvelle clé à ${esc(admin.name)}.</p>` : ''}`);
 }
 
@@ -902,7 +902,7 @@ document.addEventListener('click', async (e) => {
     case 'join': {
       const res = await store.activate(invite.key);
       if (res.error) { flash = res.error; render(); return; }
-      invite = null; flash = ''; authMode = 'login'; view = 'mine'; render();
+      invite = null; flash = ''; authMode = 'login'; view = 'mine'; await refresh();
       break;
     }
     case 'new-group': $('#account-dialog').close(); creating = true; flash = ''; render(); break;
@@ -1017,7 +1017,7 @@ document.addEventListener('submit', async (e) => {
       if (!res || res.error) { flash = res?.error || 'E-mail ou mot de passe incorrect.'; render(); $('[name="password"]')?.focus(); return; }
       flash = ''; notice = ''; view = 'mine';
       if (typeof res === 'string') setMe(res);
-      render();
+      await refresh(); // relit les données chargées à la connexion (sinon l'écran garde l'état d'avant)
       break;
     }
     case 'forgot': {
@@ -1031,7 +1031,7 @@ document.addEventListener('submit', async (e) => {
       if (f.password.value !== f.password2.value) { flash = 'Les deux mots de passe ne correspondent pas.'; render(); return; }
       const res = await store.setNewPassword(f.password.value);
       if (res.error) { flash = res.error; render(); return; }
-      flash = ''; history.replaceState(null, '', location.pathname); render();
+      flash = ''; history.replaceState(null, '', location.pathname); await refresh();
       toast('Mot de passe modifié.');
       break;
     }
@@ -1052,7 +1052,7 @@ document.addEventListener('submit', async (e) => {
         notice = 'Presque fini ! Clique sur le lien de confirmation reçu par e-mail, puis connecte-toi.';
         render(); return;
       }
-      flash = ''; invite = null; authMode = 'login'; view = 'mine'; setMe(res.id); render();
+      flash = ''; invite = null; authMode = 'login'; view = 'mine'; setMe(res.id); await refresh();
       break;
     }
     case 'add-participant': {
